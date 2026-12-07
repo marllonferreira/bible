@@ -1,0 +1,31 @@
+name: Sync Upstream Fork
+
+on:
+  schedule:
+    # Roda automaticamente todos os dias às 06:00 UTC (03:00 de Brasília)
+    - cron: '0 6 * * *'
+  workflow_dispatch: # Permite rodar manualmente clicando em "Run workflow"
+
+permissions:
+  contents: write
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout do seu fork
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Sincronizar com o repositório original
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git remote add upstream https://github.com/thiagobodruk/bible.git
+          git fetch upstream
+          
+          # Identifica a branch principal (main ou master) e atualiza
+          BRANCH=$(git rev-parse --abbrev-ref HEAD)
+          git merge upstream/$BRANCH --no-edit
+          git push origin $BRANCH
